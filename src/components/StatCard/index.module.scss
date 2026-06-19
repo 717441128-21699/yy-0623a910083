@@ -1,0 +1,56 @@
+@use '@/styles/variables.scss' as *;
+
+.statCard {
+  flex: 1;
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  box-shadow: $shadow-card;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+
+  &.primary {
+    .value { color: $color-primary; }
+  }
+  &.success {
+    background: linear-gradient(135deg, #E8FFEA 0%, $color-bg-card 100%);
+    .value { color: $color-success; }
+  }
+  &.warning {
+    background: linear-gradient(135deg, #FFF7E8 0%, $color-bg-card 100%);
+    .value { color: $color-warning; }
+  }
+  &.error {
+    background: linear-gradient(135deg, #FFF1F0 0%, $color-bg-card 100%);
+    .value { color: $color-error; }
+  }
+}
+
+.label {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+  display: block;
+  margin-bottom: $spacing-sm;
+}
+
+.valueRow {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-xs;
+}
+
+.value {
+  font-size: 48rpx;
+  font-weight: $font-weight-bold;
+  line-height: 1.1;
+}
+
+.subLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}

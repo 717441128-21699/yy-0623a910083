@@ -1,0 +1,141 @@
+@use '@/styles/variables.scss' as *;
+
+.checkItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+  border-left: 6rpx solid $color-border;
+
+  &.completed {
+    border-left-color: $color-success;
+  }
+  &.pending {
+    border-left-color: $color-error;
+    background: linear-gradient(180deg, #FFFAFA 0%, $color-bg-card 30%);
+  }
+  &.tomorrow {
+    border-left-color: $color-warning;
+    background: linear-gradient(180deg, #FFFCF5 0%, $color-bg-card 30%);
+  }
+}
+
+.patientBrief {
+  padding-bottom: $spacing-md;
+  border-bottom: 1rpx dashed $color-border;
+  margin-bottom: $spacing-md;
+}
+
+.patientHeader {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  margin-bottom: 8rpx;
+}
+
+.patientName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.treatmentTag {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  background: rgba($color-primary, 0.08);
+  padding: 6rpx 14rpx;
+  border-radius: $radius-xs;
+  @include text-ellipsis;
+  max-width: 360rpx;
+}
+
+.timeText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}
+
+.itemRow {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.itemLabel {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.statusDot {
+  font-size: $font-size-sm;
+  width: 40rpx;
+  height: 40rpx;
+  @include flex-center;
+  border-radius: $radius-round;
+  flex-shrink: 0;
+
+  &.completed {
+    color: $color-success;
+    background: $color-success-light;
+  }
+  &.pending {
+    color: $color-error;
+    background: $color-error-light;
+  }
+  &.tomorrow {
+    color: $color-warning;
+    background: $color-warning-light;
+  }
+}
+
+.labelText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-medium;
+  color: $color-text-primary;
+  flex: 1;
+}
+
+.statusText {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+
+  &.completed { color: $color-success; }
+  &.pending { color: $color-error; }
+  &.tomorrow { color: $color-warning; }
+}
+
+.actionRow {
+  display: flex;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.actionBtn {
+  @include button-reset;
+  height: $button-height-sm;
+  padding: 0 $spacing-lg;
+  border-radius: $radius-button;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  flex: 1;
+  min-width: 180rpx;
+
+  &:active {
+    opacity: 0.85;
+    transform: scale(0.97);
+  }
+
+  &.btnPhoto {
+    background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+    color: $color-text-white;
+  }
+  &.btnDone {
+    background: $color-success-light;
+    color: $color-success;
+  }
+  &.btnTomorrow {
+    background: $color-warning-light;
+    color: $color-warning;
+  }
+}

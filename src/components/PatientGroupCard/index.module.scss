@@ -1,0 +1,92 @@
+@use '@/styles/variables.scss' as *;
+
+.groupCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: $spacing-lg;
+  background: $color-bg-group;
+  transition: all $transition-base;
+
+  &:active {
+    opacity: 0.9;
+  }
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+  flex-wrap: wrap;
+}
+
+.categoryBadge {
+  padding: 8rpx 20rpx;
+  border-radius: $radius-button;
+  @include flex-center;
+}
+
+.badgeText {
+  color: $color-text-white;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+}
+
+.countBadge {
+  font-size: $font-size-sm;
+  color: $color-primary;
+  font-weight: $font-weight-medium;
+  background: rgba($color-primary, 0.1);
+  padding: 6rpx 16rpx;
+  border-radius: $radius-xs;
+}
+
+.pendingBadge {
+  font-size: $font-size-xs;
+  color: $color-error;
+  background: $color-error-light;
+  padding: 6rpx 14rpx;
+  border-radius: $radius-xs;
+  font-weight: $font-weight-medium;
+}
+
+.riskBadge {
+  font-size: $font-size-xs;
+  color: $color-error;
+  background: rgba($color-error, 0.15);
+  padding: 6rpx 14rpx;
+  border-radius: $radius-xs;
+  font-weight: $font-weight-semibold;
+}
+
+.arrow {
+  font-size: $font-size-lg;
+  color: $color-text-tertiary;
+  transition: transform $transition-base;
+
+  &.expanded {
+    transform: rotate(180deg);
+  }
+}
+
+.groupBody {
+  padding: $spacing-md;
+}
+
+.empty {
+  padding: $spacing-xl 0;
+  @include flex-center;
+}
+
+.emptyText {
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}

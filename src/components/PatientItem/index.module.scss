@@ -1,0 +1,209 @@
+@use '@/styles/variables.scss' as *;
+
+.patientItem {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-lg;
+  margin-bottom: $spacing-md;
+  box-shadow: $shadow-card;
+  border: 2rpx solid transparent;
+  transition: all $transition-base;
+
+  &:active {
+    transform: scale(0.99);
+  }
+
+  &.hasRisk {
+    background: linear-gradient(135deg, #FFF1F0 0%, $color-bg-card 40%);
+    border-color: $color-border-risk;
+  }
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: $spacing-md;
+}
+
+.avatarRow {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: $radius-round;
+  @include flex-center;
+  flex-shrink: 0;
+  margin-right: $spacing-md;
+}
+
+.avatarText {
+  color: $color-text-white;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.nameRow {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-xs;
+  margin-bottom: 6rpx;
+}
+
+.name {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.ageGender {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.treatmentName {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  @include text-ellipsis;
+  display: block;
+}
+
+.rightCol {
+  text-align: right;
+  flex-shrink: 0;
+  margin-left: $spacing-md;
+}
+
+.time {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  margin-bottom: 6rpx;
+}
+
+.dentist {
+  display: block;
+  font-size: $font-size-xs;
+  color: $color-primary;
+  background: rgba($color-primary, 0.08);
+  padding: 4rpx 12rpx;
+  border-radius: $radius-xs;
+  white-space: nowrap;
+}
+
+.checkList {
+  display: flex;
+  gap: $spacing-xs;
+  margin-bottom: $spacing-md;
+  flex-wrap: wrap;
+}
+
+.checkDot {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 8rpx 16rpx;
+  border-radius: $radius-xs;
+  background: $color-bg-hover;
+
+  &.completed {
+    background: $color-success-light;
+    .dotIcon { color: $color-success; }
+    .dotLabel { color: $color-success; }
+  }
+  &.pending {
+    background: $color-error-light;
+    .dotIcon { color: $color-error; }
+    .dotLabel { color: $color-error; }
+  }
+  &.tomorrow {
+    background: $color-warning-light;
+    .dotIcon { color: $color-warning; }
+    .dotLabel { color: $color-warning; }
+  }
+}
+
+.dotIcon {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+}
+
+.dotLabel {
+  font-size: $font-size-xs;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: $spacing-sm;
+  margin-bottom: $spacing-sm;
+}
+
+.pendingTag {
+  display: flex;
+  gap: $spacing-xs;
+}
+
+.pendingText {
+  font-size: $font-size-xs;
+  color: $color-error;
+  background: $color-error-light;
+  padding: 6rpx 14rpx;
+  border-radius: $radius-xs;
+}
+
+.tomorrowText {
+  font-size: $font-size-xs;
+  color: $color-warning;
+  background: $color-warning-light;
+  padding: 6rpx 14rpx;
+  border-radius: $radius-xs;
+}
+
+.riskRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  justify-content: flex-end;
+}
+
+.riskTag {
+  font-size: $font-size-xs;
+  color: $color-error;
+  font-weight: $font-weight-medium;
+}
+
+.feeRow {
+  display: flex;
+  justify-content: space-between;
+  padding-top: $spacing-md;
+  border-top: 1rpx dashed $color-border;
+}
+
+.fee {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.chargedFee {
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+  font-weight: $font-weight-medium;
+
+  &.feeMismatch {
+    color: $color-error;
+    font-weight: $font-weight-semibold;
+  }
+}

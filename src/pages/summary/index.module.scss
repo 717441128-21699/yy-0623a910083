@@ -1,0 +1,63 @@
+@use '@/styles/variables.scss' as *;
+
+.pageWrap {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #FFF7E8 0%, $color-bg-page 25%);
+  padding: $spacing-md $page-padding 120rpx;
+}
+
+.pageHeader {
+  margin-bottom: $spacing-lg;
+}
+
+.headerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.headerTitle {
+  display: flex;
+  align-items: baseline;
+  gap: $spacing-sm;
+}
+
+.titleMain {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.titleSub {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+}
+
+.generateBtn {
+  @include button-reset;
+  height: $button-height-md;
+  padding: 0 $spacing-lg;
+  border-radius: $radius-button;
+  background: linear-gradient(135deg, #FF7D00 0%, #FFA940 100%);
+  color: $color-text-white;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  box-shadow: 0 4rpx 12rpx rgba(#FF7D00, 0.2);
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
+.tipText {
+  display: block;
+  margin-top: $spacing-md;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+  background: rgba(#FF7D00, 0.06);
+  padding: $spacing-md;
+  border-radius: $radius-md;
+  line-height: 1.6;
+}
