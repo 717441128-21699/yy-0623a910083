@@ -4,28 +4,29 @@ import Taro from '@tarojs/taro';
 import styles from './index.module.scss';
 import classnames from 'classnames';
 import {
-  Patient,
   CheckItemType,
   CHECK_ITEM_LABEL,
-  SummaryStats
+  SummaryArchive
 } from '@/types';
-import { calculateSummary, generateSummaryText } from '@/utils/summaryGenerator';
+import { useClinicStore } from '@/store';
+import { calculateSummary } from '@/utils/summaryGenerator';
 
 interface SummaryReportProps {
-  patients: Patient[];
+  patients: ReturnType<typeof useClinicStore.getState>['patients'];
 }
 
 const SummaryReport: React.FC<SummaryReportProps> = ({ patients }) => {
+  const getSummaryText = useClinicStore((s) => s.getSummaryText);
+  const archives = useClinicStore((s) => s.archives);
+
   const stats = useMemo(() => calculateSummary(patients), [patients]);
-  const summaryText = useMemo(() => generateSummaryText(patients), [patients]);
+  const summaryText = useMemo(() => getSummaryText(), [getSummaryText, patients]);
 
   const handleCopy = async () => {
     try {
       await Taro.setClipboardData({ data: summaryText });
       Taro.showToast({ title: '已复制到剪贴板', icon: 'success' });
-      console.log('[Summary] Text copied to clipboard');
     } catch (err) {
-      console.error('[Summary] Copy failed:', err);
       Taro.showToast({ title: '复制失败', icon: 'none' });
     }
   };
@@ -33,7 +34,6 @@ const SummaryReport: React.FC<SummaryReportProps> = ({ patients }) => {
   const handleShare = () => {
     Taro.showShareMenu({ withShareTicket: true });
     Taro.showToast({ title: '点击右上角转发', icon: 'none' });
-    console.log('[Summary] Share triggered');
   };
 
   const incompleteLabels = (Object.keys(stats.incompleteItems) as CheckItemType[])
@@ -53,9 +53,7 @@ const SummaryReport: React.FC<SummaryReportProps> = ({ patients }) => {
           <Text className={styles.statLabel}>今日患者</Text>
         </View>
         <View className={classnames(styles.statBox, styles.green)}>
-          <Text className={styles.statValue}>
-            {stats.totalPatients - stats.riskCount}
-          </Text>
+          <Text className={styles.statValue}>{stats.totalPatients - stats.riskCount}</Text>
           <Text className={styles.statLabel}>合格病例</Text>
         </View>
         <View className={classnames(styles.statBox, styles.red)}>
@@ -122,11 +120,7 @@ const SummaryReport: React.FC<SummaryReportProps> = ({ patients }) => {
                         width: `${(count / maxCount) * 100}%`,
                         background: idx === 0
                           ? 'linear-gradient(90deg, #F53F3F 0%, #FF7D00 100%)'
-                          : idx === 1
-                            ? '#FF7D00'
-                            : idx === 2
-                              ? '#FAAD14'
-                              : '#1677FF'
+                          : idx === 1 ? '#FF7D00' : idx === 2 ? '#FAAD14' : '#1677FF'
                       }}
                     />
                   </View>
@@ -147,20 +141,40 @@ const SummaryReport: React.FC<SummaryReportProps> = ({ patients }) => {
           <Text className={styles.textContent}>{summaryText}</Text>
         </ScrollView>
         <View className={styles.actionRow}>
-          <Button
-            className={classnames(styles.actionBtn, styles.btnCopy)}
-            onClick={handleCopy}
-          >
+          <Button className={classnames(styles.actionBtn, styles.btnCopy)} onClick={handleCopy}>
             📋 一键复制
           </Button>
-          <Button
-            className={classnames(styles.actionBtn, styles.btnShare)}
-            onClick={handleShare}
-          >
+          <Button className={classnames(styles.actionBtn, styles.btnShare)} onClick={handleShare}>
             🔗 转发到群
           </Button>
         </View>
       </View>
+
+      {archives.length > 0 && (
+        <View className={styles.sectionCard}>
+          <View className={styles.sectionHeader}>
+            <Text className={styles.sectionTitle}>📁 历史归档</Text>
+            <Text className={styles.archiveCount}>{archives.length}份</Text>
+          </View>
+          <View className={styles.archiveList}>
+            {[...archives].reverse().map((archive: SummaryArchive) => (
+              <View key={archive.date} className={styles.archiveItem}>
+                <View className={styles.archiveDate}>
+                  <Text className={styles.archiveDateText}>{archive.date}</Text>
+                  <Text className={styles.archiveSavedAt}>
+                    保存于 {new Date(archive.savedAt).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}
+                  </Text>
+                </View>
+                <View className={styles.archiveStats}>
+                  <Text className={styles.archiveStat}>患者 {archive.totalPatients}</Text>
+                  <Text className={classnames(styles.archiveStat, styles.statRed)}>问题 {archive.totalIssues}</Text>
+                  <Text className={classnames(styles.archiveStat, styles.statRed)}>风险 {archive.riskCount}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </View>
+      )}
     </View>
   );
 };

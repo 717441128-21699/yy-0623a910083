@@ -1,4 +1,6 @@
-import { Patient, TreatmentCategory } from '@/types';
+import { Patient, TreatmentCategory, RiskItem } from '@/types';
+
+const now = () => new Date().toISOString();
 
 export const mockPatients: Patient[] = [
   {
@@ -14,14 +16,13 @@ export const mockPatients: Patient[] = [
     fee: 380,
     chargedFee: 380,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
-      photos: { type: 'photos', status: 'completed' },
-      instructions: { type: 'instructions', status: 'completed' },
-      signature: { type: 'signature', status: 'completed' }
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
+      photos: { type: 'photos', status: 'completed', completedAt: now() },
+      instructions: { type: 'instructions', status: 'completed', completedAt: now() },
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
     risks: [],
-    consentSigned: true,
-    followUpDate: '2026-06-27'
+    consentSigned: true
   },
   {
     id: 'P002',
@@ -36,12 +37,12 @@ export const mockPatients: Patient[] = [
     fee: 680,
     chargedFee: 680,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
       photos: { type: 'photos', status: 'pending' },
-      instructions: { type: 'instructions', status: 'completed' },
-      signature: { type: 'signature', status: 'completed' }
+      instructions: { type: 'instructions', status: 'completed', completedAt: now() },
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
-    risks: ['noFollowUp'],
+    risks: [{ type: 'noFollowUp', resolved: false }],
     consentSigned: true
   },
   {
@@ -57,10 +58,10 @@ export const mockPatients: Patient[] = [
     fee: 400,
     chargedFee: 400,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
-      photos: { type: 'photos', status: 'completed' },
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
+      photos: { type: 'photos', status: 'completed', completedAt: now() },
       instructions: { type: 'instructions', status: 'pending' },
-      signature: { type: 'signature', status: 'completed' }
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
     risks: [],
     consentSigned: true,
@@ -79,12 +80,15 @@ export const mockPatients: Patient[] = [
     fee: 450,
     chargedFee: 450,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
       photos: { type: 'photos', status: 'pending' },
-      instructions: { type: 'instructions', status: 'completed' },
+      instructions: { type: 'instructions', status: 'completed', completedAt: now() },
       signature: { type: 'signature', status: 'pending' }
     },
-    risks: ['noConsent', 'noFollowUp'],
+    risks: [
+      { type: 'noConsent', resolved: false },
+      { type: 'noFollowUp', resolved: false }
+    ],
     consentSigned: false
   },
   {
@@ -102,10 +106,10 @@ export const mockPatients: Patient[] = [
     checkItems: {
       medicalRecord: { type: 'medicalRecord', status: 'pending' },
       photos: { type: 'photos', status: 'pending' },
-      instructions: { type: 'instructions', status: 'completed' },
-      signature: { type: 'signature', status: 'completed' }
+      instructions: { type: 'instructions', status: 'completed', completedAt: now() },
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
-    risks: ['feeMismatch'],
+    risks: [{ type: 'feeMismatch', resolved: false }],
     consentSigned: true,
     followUpDate: '2026-07-20'
   },
@@ -122,10 +126,10 @@ export const mockPatients: Patient[] = [
     fee: 480,
     chargedFee: 480,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
-      photos: { type: 'photos', status: 'completed' },
-      instructions: { type: 'instructions', status: 'completed' },
-      signature: { type: 'signature', status: 'completed' }
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
+      photos: { type: 'photos', status: 'completed', completedAt: now() },
+      instructions: { type: 'instructions', status: 'completed', completedAt: now() },
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
     risks: [],
     consentSigned: true,
@@ -144,12 +148,12 @@ export const mockPatients: Patient[] = [
     fee: 1500,
     chargedFee: 1500,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
       photos: { type: 'photos', status: 'pending' },
       instructions: { type: 'instructions', status: 'pending' },
-      signature: { type: 'signature', status: 'completed' }
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
-    risks: ['noFollowUp'],
+    risks: [{ type: 'noFollowUp', resolved: false }],
     consentSigned: true
   },
   {
@@ -165,10 +169,10 @@ export const mockPatients: Patient[] = [
     fee: 150,
     chargedFee: 150,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
       photos: { type: 'photos', status: 'tomorrow' },
-      instructions: { type: 'instructions', status: 'completed' },
-      signature: { type: 'signature', status: 'completed' }
+      instructions: { type: 'instructions', status: 'completed', completedAt: now() },
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
     risks: [],
     consentSigned: true,
@@ -187,10 +191,10 @@ export const mockPatients: Patient[] = [
     fee: 280,
     chargedFee: 280,
     checkItems: {
-      medicalRecord: { type: 'medicalRecord', status: 'completed' },
-      photos: { type: 'photos', status: 'completed' },
-      instructions: { type: 'instructions', status: 'completed' },
-      signature: { type: 'signature', status: 'completed' }
+      medicalRecord: { type: 'medicalRecord', status: 'completed', completedAt: now() },
+      photos: { type: 'photos', status: 'completed', completedAt: now() },
+      instructions: { type: 'instructions', status: 'completed', completedAt: now() },
+      signature: { type: 'signature', status: 'completed', completedAt: now() }
     },
     risks: [],
     consentSigned: true,
@@ -214,7 +218,11 @@ export const mockPatients: Patient[] = [
       instructions: { type: 'instructions', status: 'pending' },
       signature: { type: 'signature', status: 'pending' }
     },
-    risks: ['noConsent', 'feeMismatch', 'noFollowUp'],
+    risks: [
+      { type: 'noConsent', resolved: false },
+      { type: 'feeMismatch', resolved: false },
+      { type: 'noFollowUp', resolved: false }
+    ],
     consentSigned: false
   }
 ];
@@ -227,5 +235,5 @@ export const getPatientsByCategory = (
 };
 
 export const getRiskPatients = (patients: Patient[]): Patient[] => {
-  return patients.filter((p) => p.risks.length > 0);
+  return patients.filter((p) => p.risks.some((r) => !r.resolved));
 };

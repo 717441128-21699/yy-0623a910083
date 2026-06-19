@@ -6,12 +6,13 @@ import classnames from 'classnames';
 import {
   Patient,
   RiskType,
+  RiskItem,
   RISK_TYPE_LABEL
 } from '@/types';
+import { useClinicStore } from '@/store';
 
 interface RiskCardProps {
   patient: Patient;
-  onResolve?: (patientId: string, riskType: RiskType) => void;
   onViewDetail?: (patientId: string) => void;
 }
 
@@ -27,7 +28,11 @@ const RISK_SOLUTIONS: Record<RiskType, string> = {
   noFollowUp: '联系患者预约复诊时间'
 };
 
-const RiskCard: React.FC<RiskCardProps> = ({ patient, onResolve, onViewDetail }) => {
+const RiskCard: React.FC<RiskCardProps> = ({ patient, onViewDetail }) => {
+  const resolveRisk = useClinicStore((s) => s.resolveRisk);
+
+  const unresolvedRisks = patient.risks.filter((r: RiskItem) => !r.resolved);
+
   const handleResolve = (riskType: RiskType) => {
     Taro.showModal({
       title: RISK_TYPE_LABEL[riskType],
@@ -36,8 +41,8 @@ const RiskCard: React.FC<RiskCardProps> = ({ patient, onResolve, onViewDetail })
       confirmColor: '#1677FF',
       success: (res) => {
         if (res.confirm) {
+          resolveRisk(patient.id, riskType);
           Taro.showToast({ title: '已标记处理', icon: 'success' });
-          onResolve?.(patient.id, riskType);
           console.log('[RiskCard] Resolved:', patient.id, riskType);
         }
       }
@@ -50,51 +55,40 @@ const RiskCard: React.FC<RiskCardProps> = ({ patient, onResolve, onViewDetail })
     });
   };
 
+  if (unresolvedRisks.length === 0) return null;
+
   return (
     <View className={styles.riskCard}>
       <View className={styles.cardHeader}>
         <View className={styles.avatarRow}>
           <View className={styles.avatar}>
-            <Text className={styles.avatarText}>
-              {patient.name[0]}
-            </Text>
+            <Text className={styles.avatarText}>{patient.name[0]}</Text>
           </View>
           <View className={styles.headerInfo}>
             <View className={styles.nameRow}>
               <Text className={styles.patientName}>{patient.name}</Text>
-              <Text className={styles.treatmentBadge}>
-                {patient.treatmentName}
-              </Text>
+              <Text className={styles.treatmentBadge}>{patient.treatmentName}</Text>
             </View>
-            <Text className={styles.metaText}>
-              {patient.completedTime} · {patient.dentist}
-            </Text>
+            <Text className={styles.metaText}>{patient.completedTime} · {patient.dentist}</Text>
           </View>
         </View>
         <View className={styles.riskCount}>
-          <Text className={styles.riskCountNum}>{patient.risks.length}</Text>
+          <Text className={styles.riskCountNum}>{unresolvedRisks.length}</Text>
           <Text className={styles.riskCountLabel}>项风险</Text>
         </View>
       </View>
 
       <View className={styles.riskList}>
-        {patient.risks.map((risk) => (
-          <View key={risk} className={styles.riskItem}>
+        {unresolvedRisks.map((risk: RiskItem) => (
+          <View key={risk.type} className={styles.riskItem}>
             <View className={styles.riskInfo}>
-              <Text className={styles.riskIcon}>{RISK_ICONS[risk]}</Text>
+              <Text className={styles.riskIcon}>{RISK_ICONS[risk.type]}</Text>
               <View className={styles.riskTexts}>
-                <Text className={styles.riskTitle}>
-                  {RISK_TYPE_LABEL[risk]}
-                </Text>
-                <Text className={styles.riskHint}>
-                  {RISK_SOLUTIONS[risk]}
-                </Text>
+                <Text className={styles.riskTitle}>{RISK_TYPE_LABEL[risk.type]}</Text>
+                <Text className={styles.riskHint}>{RISK_SOLUTIONS[risk.type]}</Text>
               </View>
             </View>
-            <Button
-              className={styles.resolveBtn}
-              onClick={() => handleResolve(risk)}
-            >
+            <Button className={styles.resolveBtn} onClick={() => handleResolve(risk.type)}>
               已处理
             </Button>
           </View>
@@ -109,10 +103,7 @@ const RiskCard: React.FC<RiskCardProps> = ({ patient, onResolve, onViewDetail })
             </Text>
           </View>
         )}
-        <Button
-          className={styles.detailBtn}
-          onClick={handleViewDetail}
-        >
+        <Button className={styles.detailBtn} onClick={handleViewDetail}>
           查看完整病例 →
         </Button>
       </View>

@@ -23,6 +23,9 @@ export interface CheckItem {
   type: CheckItemType;
   status: CheckStatus;
   note?: string;
+  photoUrls?: string[];
+  signedAt?: string;
+  completedAt?: string;
 }
 
 export type RiskType = 'noConsent' | 'feeMismatch' | 'noFollowUp';
@@ -32,6 +35,13 @@ export const RISK_TYPE_LABEL: Record<RiskType, string> = {
   feeMismatch: '收费与项目不匹配',
   noFollowUp: '复诊时间未约'
 };
+
+export interface RiskItem {
+  type: RiskType;
+  resolved: boolean;
+  resolvedAt?: string;
+  resolveNote?: string;
+}
 
 export interface Patient {
   id: string;
@@ -45,10 +55,12 @@ export interface Patient {
   completedTime: string;
   fee: number;
   chargedFee: number;
+  feeNote?: string;
   checkItems: Record<CheckItemType, CheckItem>;
-  risks: RiskType[];
+  risks: RiskItem[];
   followUpDate?: string;
   consentSigned: boolean;
+  consentSignedAt?: string;
 }
 
 export interface CheckProgress {
@@ -56,6 +68,17 @@ export interface CheckProgress {
   completed: number;
   pending: number;
   tomorrow: number;
+}
+
+export interface SummaryArchive {
+  date: string;
+  totalPatients: number;
+  totalIssues: number;
+  riskCount: number;
+  incompleteItems: Record<CheckItemType, number>;
+  issuesByRole: Record<string, number>;
+  summaryText: string;
+  savedAt: string;
 }
 
 export interface SummaryStats {
@@ -74,3 +97,21 @@ export const TREATMENT_CATEGORY_COLOR: Record<TreatmentCategory, string> = {
   pediatric: '#FA8C16',
   other: '#8C8C8C'
 };
+
+export interface TomorrowTodoItem {
+  patientId: string;
+  patientName: string;
+  treatmentName: string;
+  dentist: string;
+  checkType: CheckItemType;
+  checkLabel: string;
+  resolved: boolean;
+  resolvedAt?: string;
+}
+
+export interface TomorrowTodoGroup {
+  dentist: string;
+  items: TomorrowTodoItem[];
+  totalCount: number;
+  resolvedCount: number;
+}

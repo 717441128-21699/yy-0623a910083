@@ -4,15 +4,13 @@ import Taro, { useDidShow } from '@tarojs/taro';
 import styles from './index.module.scss';
 import classnames from 'classnames';
 import {
-  Patient,
   CheckItemType,
   CheckStatus,
-  CHECK_ITEM_LABEL,
   TREATMENT_CATEGORY_LABEL,
   TREATMENT_CATEGORY_COLOR,
   TreatmentCategory
 } from '@/types';
-import { mockPatients } from '@/data/mockPatients';
+import { useClinicStore } from '@/store';
 import CheckListItem from '@/components/CheckListItem';
 
 type FilterType = 'all' | 'pending' | 'tomorrow' | CheckItemType;
@@ -28,7 +26,8 @@ const FILTERS: Array<{ key: FilterType; label: string }> = [
 ];
 
 const CheckPage: React.FC = () => {
-  const [patients, setPatients] = useState<Patient[]>(mockPatients);
+  const patients = useClinicStore((s) => s.patients);
+  const updateCheckStatus = useClinicStore((s) => s.updateCheckStatus);
   const [activeFilter, setActiveFilter] = useState<FilterType>('all');
 
   useDidShow(() => {
@@ -60,13 +59,8 @@ const CheckPage: React.FC = () => {
 
   const filterCounts = useMemo(() => {
     const counts: Record<string, number> = {
-      all: 0,
-      pending: 0,
-      tomorrow: 0,
-      medicalRecord: 0,
-      photos: 0,
-      instructions: 0,
-      signature: 0
+      all: 0, pending: 0, tomorrow: 0,
+      medicalRecord: 0, photos: 0, instructions: 0, signature: 0
     };
     patients.forEach((p) => {
       (Object.keys(p.checkItems) as CheckItemType[]).forEach((k) => {
@@ -83,67 +77,38 @@ const CheckPage: React.FC = () => {
   }, [patients]);
 
   const filteredItems = useMemo(() => {
-    const items: Array<{ patient: Patient; itemType: CheckItemType }> = [];
-    patients.forEach((p) => {
+    const items: Array<{ patientKey: string; patientIdx: number; itemType: CheckItemType }> = [];
+    patients.forEach((p, idx) => {
       (Object.keys(p.checkItems) as CheckItemType[]).forEach((k) => {
         const item = p.checkItems[k];
-        if (activeFilter === 'all') {
-          if (item.status !== 'completed') items.push({ patient: p, itemType: k });
-        } else if (activeFilter === 'pending') {
-          if (item.status === 'pending') items.push({ patient: p, itemType: k });
-        } else if (activeFilter === 'tomorrow') {
-          if (item.status === 'tomorrow') items.push({ patient: p, itemType: k });
-        } else {
-          if (k === activeFilter && item.status !== 'completed') {
-            items.push({ patient: p, itemType: k });
-          }
-        }
+        let match = false;
+        if (activeFilter === 'all') match = item.status !== 'completed';
+        else if (activeFilter === 'pending') match = item.status === 'pending';
+        else if (activeFilter === 'tomorrow') match = item.status === 'tomorrow';
+        else match = k === activeFilter && item.status !== 'completed';
+        if (match) items.push({ patientKey: p.id, patientIdx: idx, itemType: k });
       });
     });
     return items.sort((a, b) => {
-      const orderA = a.patient.checkItems[a.itemType].status === 'pending' ? 0 : 1;
-      const orderB = b.patient.checkItems[b.itemType].status === 'pending' ? 0 : 1;
-      return orderA - orderB;
+      const sA = patients[a.patientIdx].checkItems[a.itemType].status === 'pending' ? 0 : 1;
+      const sB = patients[b.patientIdx].checkItems[b.itemType].status === 'pending' ? 0 : 1;
+      return sA - sB;
     });
   }, [patients, activeFilter]);
 
   const groupedByCategory = useMemo(() => {
     const groups: Record<TreatmentCategory, typeof filteredItems> = {
-      cleaning: [],
-      filling: [],
-      extraction: [],
-      pediatric: [],
-      other: []
+      cleaning: [], filling: [], extraction: [], pediatric: [], other: []
     };
     filteredItems.forEach((item) => {
-      groups[item.patient.treatmentCategory].push(item);
+      groups[patients[item.patientIdx].treatmentCategory].push(item);
     });
     return groups;
-  }, [filteredItems]);
-
-  const handleStatusChange = (
-    patientId: string,
-    itemType: CheckItemType,
-    status: CheckStatus
-  ) => {
-    setPatients((prev) =>
-      prev.map((p) =>
-        p.id === patientId
-          ? {
-              ...p,
-              checkItems: {
-                ...p.checkItems,
-                [itemType]: { ...p.checkItems[itemType], status }
-              }
-            }
-          : p
-      )
-    );
-  };
+  }, [filteredItems, patients]);
 
   const handleQuickCheck = () => {
     const pendingItems = filteredItems.filter(
-      (i) => i.patient.checkItems[i.itemType].status === 'pending'
+      (i) => patients[i.patientIdx].checkItems[i.itemType].status === 'pending'
     );
     if (pendingItems.length === 0) {
       Taro.showToast({ title: '无待处理项', icon: 'none' });
@@ -156,68 +121,44 @@ const CheckPage: React.FC = () => {
       confirmColor: '#FF7D00',
       success: (res) => {
         if (res.confirm) {
-          pendingItems.forEach(({ patient, itemType }) => {
-            handleStatusChange(patient.id, itemType, 'tomorrow');
+          pendingItems.forEach(({ patientKey, itemType }) => {
+            updateCheckStatus(patientKey, itemType, 'tomorrow');
           });
           Taro.showToast({ title: `已标记 ${pendingItems.length} 项`, icon: 'success' });
-          console.log('[CheckPage] Quick check marked:', pendingItems.length);
         }
       }
     });
   };
 
   return (
-    <ScrollView
-      scrollY
-      className={styles.pageWrap}
-      refresherEnabled
-      onRefresherRefresh={() => {
-        Taro.showLoading({ title: '刷新中...' });
-        setTimeout(() => {
-          Taro.stopPullDownRefresh();
-          Taro.hideLoading();
-          console.log('[CheckPage] Refreshed');
-        }, 500);
-      }}
-    >
+    <ScrollView scrollY className={styles.pageWrap} refresherEnabled onRefresherRefresh={() => {
+      Taro.showLoading({ title: '刷新中...' });
+      setTimeout(() => { Taro.stopPullDownRefresh(); Taro.hideLoading(); }, 500);
+    }}>
       <View className={styles.progressHeader}>
         <View className={styles.progressTopRow}>
           <View className={styles.progressLeft}>
             <Text className={styles.progressValue}>{progressPercent}%</Text>
             <Text className={styles.progressUnit}>自查完成度</Text>
           </View>
-          <Button
-            className={styles.progressActionBtn}
-            onClick={handleQuickCheck}
-          >
+          <Button className={styles.progressActionBtn} onClick={handleQuickCheck}>
             ⚡ 一键自查
           </Button>
         </View>
         <View className={styles.progressBarWrap}>
-          <View
-            className={styles.progressBarFill}
-            style={{ width: `${progressPercent}%` }}
-          />
+          <View className={styles.progressBarFill} style={{ width: `${progressPercent}%` }} />
         </View>
         <View className={styles.progressStats}>
           <View className={styles.statItem}>
-            <Text className={classnames(styles.statNum, styles.completed)}>
-              {completedCount}
-            </Text>
-            <Text className={styles.statLabel}>
-              已完成 / {totalItems}
-            </Text>
+            <Text className={classnames(styles.statNum, styles.completed)}>{completedCount}</Text>
+            <Text className={styles.statLabel}>已完成 / {totalItems}</Text>
           </View>
           <View className={styles.statItem}>
-            <Text className={classnames(styles.statNum, styles.pending)}>
-              {pendingCount}
-            </Text>
+            <Text className={classnames(styles.statNum, styles.pending)}>{pendingCount}</Text>
             <Text className={styles.statLabel}>待补齐</Text>
           </View>
           <View className={styles.statItem}>
-            <Text className={classnames(styles.statNum, styles.tomorrow)}>
-              {tomorrowCount}
-            </Text>
+            <Text className={classnames(styles.statNum, styles.tomorrow)}>{tomorrowCount}</Text>
             <Text className={styles.statLabel}>明日处理</Text>
           </View>
         </View>
@@ -227,10 +168,7 @@ const CheckPage: React.FC = () => {
         {FILTERS.map((f) => (
           <Button
             key={f.key}
-            className={classnames(
-              styles.filterTab,
-              activeFilter === f.key && styles.active
-            )}
+            className={classnames(styles.filterTab, activeFilter === f.key && styles.active)}
             onClick={() => setActiveFilter(f.key)}
           >
             {f.label}
@@ -243,9 +181,7 @@ const CheckPage: React.FC = () => {
         <View className={styles.emptyState}>
           <Text className={styles.emptyIcon}>🎉</Text>
           <Text className={styles.emptyTitle}>太棒了！</Text>
-          <Text className={styles.emptyDesc}>
-            当前筛选条件下无待处理项，继续保持~
-          </Text>
+          <Text className={styles.emptyDesc}>当前筛选条件下无待处理项，继续保持~</Text>
         </View>
       ) : (
         (Object.keys(groupedByCategory) as TreatmentCategory[]).map(
@@ -254,24 +190,22 @@ const CheckPage: React.FC = () => {
               <View key={cat} className={styles.listSection}>
                 <View className={styles.categoryHeader}>
                   <View className={styles.categoryTitle}>
-                    <View
-                      className={styles.categoryColor}
-                      style={{ backgroundColor: TREATMENT_CATEGORY_COLOR[cat] }}
-                    />
+                    <View className={styles.categoryColor} style={{ backgroundColor: TREATMENT_CATEGORY_COLOR[cat] }} />
                     {TREATMENT_CATEGORY_LABEL[cat]}
                   </View>
-                  <View className={styles.categoryCount}>
-                    {groupedByCategory[cat].length}项
-                  </View>
+                  <View className={styles.categoryCount}>{groupedByCategory[cat].length}项</View>
                 </View>
-                {groupedByCategory[cat].map(({ patient, itemType }) => (
-                  <CheckListItem
-                    key={`${patient.id}-${itemType}`}
-                    patient={patient}
-                    itemType={itemType}
-                    onStatusChange={handleStatusChange}
-                  />
-                ))}
+                {groupedByCategory[cat].map(({ patientKey, itemType }) => {
+                  const patient = patients.find((p) => p.id === patientKey);
+                  if (!patient) return null;
+                  return (
+                    <CheckListItem
+                      key={`${patientKey}-${itemType}`}
+                      patient={patient}
+                      itemType={itemType}
+                    />
+                  );
+                })}
               </View>
             )
         )

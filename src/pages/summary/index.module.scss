@@ -34,6 +34,10 @@
   font-weight: $font-weight-medium;
 }
 
+.headerActions {
+  flex-shrink: 0;
+}
+
 .generateBtn {
   @include button-reset;
   height: $button-height-md;
@@ -51,9 +55,33 @@
   }
 }
 
+.actionRow {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  margin-top: $spacing-md;
+}
+
+.saveBtn {
+  @include button-reset;
+  height: $button-height-md;
+  padding: 0 $spacing-lg;
+  border-radius: $radius-button;
+  background: linear-gradient(135deg, $color-primary 0%, $color-primary-light 100%);
+  color: $color-text-white;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  box-shadow: 0 4rpx 12rpx rgba($color-primary, 0.15);
+  width: 100%;
+
+  &:active {
+    opacity: 0.9;
+    transform: scale(0.98);
+  }
+}
+
 .tipText {
   display: block;
-  margin-top: $spacing-md;
   font-size: $font-size-sm;
   color: $color-text-secondary;
   background: rgba(#FF7D00, 0.06);

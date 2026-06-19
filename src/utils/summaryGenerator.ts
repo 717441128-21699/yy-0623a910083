@@ -2,6 +2,7 @@ import {
   Patient,
   CheckItemType,
   RiskType,
+  RiskItem,
   CHECK_ITEM_LABEL,
   RISK_TYPE_LABEL,
   SummaryStats
@@ -19,7 +20,8 @@ export const calculateSummary = (patients: Patient[]): SummaryStats => {
   const issuesByRole: Record<string, number> = {};
 
   patients.forEach((p) => {
-    if (p.risks.length > 0) riskCount++;
+    const hasUnresolvedRisk = p.risks.some((r: RiskItem) => !r.resolved);
+    if (hasUnresolvedRisk) riskCount++;
 
     (Object.keys(p.checkItems) as CheckItemType[]).forEach((key) => {
       const item = p.checkItems[key];
@@ -30,16 +32,17 @@ export const calculateSummary = (patients: Patient[]): SummaryStats => {
       }
     });
 
-    p.risks.forEach((risk) => {
-      if (risk === 'noConsent') {
+    p.risks.forEach((risk: RiskItem) => {
+      if (risk.resolved) return;
+      if (risk.type === 'noConsent') {
         if (!issuesByRole['咨询师/前台']) issuesByRole['咨询师/前台'] = 0;
         issuesByRole['咨询师/前台']++;
       }
-      if (risk === 'feeMismatch') {
+      if (risk.type === 'feeMismatch') {
         if (!issuesByRole['收费/前台']) issuesByRole['收费/前台'] = 0;
         issuesByRole['收费/前台']++;
       }
-      if (risk === 'noFollowUp') {
+      if (risk.type === 'noFollowUp') {
         if (!issuesByRole['护士/助理']) issuesByRole['护士/助理'] = 0;
         issuesByRole['护士/助理']++;
       }
@@ -48,7 +51,7 @@ export const calculateSummary = (patients: Patient[]): SummaryStats => {
 
   const totalIssues =
     Object.values(incompleteItems).reduce((a, b) => a + b, 0) +
-    patients.reduce((a, p) => a + p.risks.length, 0);
+    patients.reduce((a, p) => a + p.risks.filter((r: RiskItem) => !r.resolved).length, 0);
 
   return {
     totalPatients,
@@ -88,12 +91,15 @@ export const generateSummaryText = (patients: Patient[]): string => {
     lines.push(`【自查缺项】${incompleteLabels.join('，')}`);
   }
 
-  const riskPatients = patients.filter((p) => p.risks.length > 0);
+  const riskPatients = patients.filter((p) => p.risks.some((r: RiskItem) => !r.resolved));
   if (riskPatients.length > 0) {
     lines.push('');
     lines.push('【风险病例】');
     riskPatients.forEach((p, idx) => {
-      const risks = p.risks.map((r: RiskType) => RISK_TYPE_LABEL[r]).join('、');
+      const risks = p.risks
+        .filter((r: RiskItem) => !r.resolved)
+        .map((r: RiskItem) => RISK_TYPE_LABEL[r.type])
+        .join('、');
       lines.push(`  ${idx + 1}. ${p.name}（${p.treatmentName}）- ${risks}`);
     });
   }

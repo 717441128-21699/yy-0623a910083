@@ -1,14 +1,14 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, Button, ScrollView } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import styles from './index.module.scss';
 import classnames from 'classnames';
-import { Patient } from '@/types';
-import { mockPatients } from '@/data/mockPatients';
+import { useClinicStore } from '@/store';
 import SummaryReport from '@/components/SummaryReport';
 
 const SummaryPage: React.FC = () => {
-  const [patients] = useState<Patient[]>(mockPatients);
+  const patients = useClinicStore((s) => s.patients);
+  const saveArchive = useClinicStore((s) => s.saveArchive);
   const [refreshKey, setRefreshKey] = useState(0);
 
   useDidShow(() => {
@@ -30,8 +30,25 @@ const SummaryPage: React.FC = () => {
       setRefreshKey((k) => k + 1);
       Taro.hideLoading();
       Taro.showToast({ title: '小结已更新', icon: 'success' });
-      console.log('[SummaryPage] Report regenerated');
     }, 600);
+  };
+
+  const handleSaveArchive = () => {
+    Taro.showModal({
+      title: '保存归档',
+      content: '将当前质控小结归档保存？归档后可按日期翻看历史记录。同一日期重复保存会覆盖。',
+      confirmText: '保存',
+      confirmColor: '#1677FF',
+      success: (res) => {
+        if (res.confirm) {
+          const archive = saveArchive();
+          if (archive) {
+            Taro.showToast({ title: '归档成功', icon: 'success' });
+            console.log('[SummaryPage] Archive saved:', archive.date);
+          }
+        }
+      }
+    });
   };
 
   return (
@@ -42,17 +59,20 @@ const SummaryPage: React.FC = () => {
             <Text className={styles.titleMain}>晚间质控小结</Text>
             <Text className={styles.titleSub}>{formatDate}</Text>
           </View>
-          <Button
-            className={styles.generateBtn}
-            onClick={handleRegenerate}
-          >
-            🔄 重新生成
-          </Button>
+          <View className={styles.headerActions}>
+            <Button className={styles.generateBtn} onClick={handleRegenerate}>
+              🔄 重新生成
+            </Button>
+          </View>
         </View>
-        <Text className={styles.tipText}>
-          💡 院长专用：本页汇总今日所有质控问题，一键复制话术可直接发至诊所工作群，
-          明确责任岗位和整改要求，让每一个漏洞都有人跟进。
-        </Text>
+        <View className={styles.actionRow}>
+          <Button className={classnames(styles.saveBtn)} onClick={handleSaveArchive}>
+            📁 保存归档
+          </Button>
+          <Text className={styles.tipText}>
+            💡 小结基于实时数据自动生成，处理风险和补录后点击「重新生成」即可更新。归档后可按日期翻看历史记录。
+          </Text>
+        </View>
       </View>
 
       <SummaryReport key={refreshKey} patients={patients} />

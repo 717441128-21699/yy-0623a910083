@@ -3,7 +3,8 @@ export default defineAppConfig({
     'pages/home/index',
     'pages/check/index',
     'pages/summary/index',
-    'pages/case-detail/index'
+    'pages/case-detail/index',
+    'pages/tomorrow/index'
   ],
   window: {
     backgroundTextStyle: 'light',
@@ -29,6 +30,10 @@ export default defineAppConfig({
       {
         pagePath: 'pages/summary/index',
         text: '质控小结'
+      },
+      {
+        pagePath: 'pages/tomorrow/index',
+        text: '明日待办'
       }
     ]
   }

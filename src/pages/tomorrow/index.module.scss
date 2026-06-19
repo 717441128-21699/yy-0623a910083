@@ -1,0 +1,224 @@
+@use '@/styles/variables.scss' as *;
+
+.pageWrap {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #E8F5E9 0%, $color-bg-page 25%);
+  padding: $spacing-md $page-padding 120rpx;
+}
+
+.header {
+  margin-bottom: $spacing-lg;
+}
+
+.headerTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.headerTitle {
+  font-size: $font-size-xxl;
+  font-weight: $font-weight-bold;
+  color: $color-text-primary;
+}
+
+.headerSub {
+  display: block;
+  margin-top: $spacing-xs;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.progressWrap {
+  margin-top: $spacing-md;
+}
+
+.progressInfo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.progressLabel {
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.progressNum {
+  font-size: $font-size-sm;
+  color: $color-success;
+  font-weight: $font-weight-semibold;
+}
+
+.progressBar {
+  height: 16rpx;
+  background: $color-bg-hover;
+  border-radius: $radius-round;
+  overflow: hidden;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(90deg, $color-success 0%, #73D13D 100%);
+  border-radius: $radius-round;
+  transition: width $transition-slow;
+}
+
+.groupCard {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  box-shadow: $shadow-card;
+  margin-bottom: $spacing-md;
+  overflow: hidden;
+}
+
+.groupHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: $spacing-lg;
+  background: linear-gradient(135deg, rgba($color-success, 0.08) 0%, $color-bg-card 100%);
+}
+
+.groupLeft {
+  display: flex;
+  align-items: center;
+  gap: $spacing-sm;
+}
+
+.avatarBadge {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: $radius-round;
+  background: $color-primary;
+  @include flex-center;
+}
+
+.avatarBadgeText {
+  color: $color-text-white;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+}
+
+.dentistName {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.groupCount {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  margin-top: 6rpx;
+}
+
+.groupRight {
+  text-align: right;
+}
+
+.groupPercent {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: $color-success;
+}
+
+.groupPercentLabel {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.todoItem {
+  display: flex;
+  align-items: center;
+  padding: $spacing-lg;
+  border-top: 1rpx solid $color-divider;
+  gap: $spacing-md;
+  transition: background $transition-base;
+
+  &.resolved {
+    opacity: 0.5;
+  }
+}
+
+.checkCircle {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: $radius-round;
+  border: 3rpx solid $color-border;
+  @include flex-center;
+  flex-shrink: 0;
+  transition: all $transition-base;
+
+  &.checked {
+    background: $color-success;
+    border-color: $color-success;
+  }
+}
+
+.checkIcon {
+  color: $color-text-white;
+  font-size: 28rpx;
+  font-weight: $font-weight-bold;
+}
+
+.todoInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.todoLabel {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: 6rpx;
+
+  &.resolved {
+    text-decoration: line-through;
+    color: $color-text-tertiary;
+  }
+}
+
+.todoMeta {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+  @include text-ellipsis;
+}
+
+.todoTag {
+  font-size: $font-size-xs;
+  color: $color-primary;
+  background: rgba($color-primary, 0.08);
+  padding: 4rpx 12rpx;
+  border-radius: $radius-xs;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.emptyState {
+  background: $color-bg-card;
+  border-radius: $radius-lg;
+  padding: $spacing-xl * 2;
+  box-shadow: $shadow-card;
+  text-align: center;
+}
+
+.emptyIcon {
+  font-size: 120rpx;
+  display: block;
+  margin-bottom: $spacing-md;
+}
+
+.emptyTitle {
+  display: block;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+  margin-bottom: $spacing-xs;
+}
+
+.emptyDesc {
+  display: block;
+  font-size: $font-size-sm;
+  color: $color-text-tertiary;
+}

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text } from '@tarojs/components';
 import styles from './index.module.scss';
 import classnames from 'classnames';
-import { Patient, TreatmentCategory, TREATMENT_CATEGORY_LABEL, TREATMENT_CATEGORY_COLOR, CheckItemType } from '@/types';
+import { Patient, TreatmentCategory, TREATMENT_CATEGORY_LABEL, TREATMENT_CATEGORY_COLOR, CheckItemType, RiskItem } from '@/types';
 import PatientItem from '@/components/PatientItem';
 
 interface PatientGroupCardProps {
@@ -25,7 +25,7 @@ const PatientGroupCard: React.FC<PatientGroupCardProps> = ({
     ).length;
   }, 0);
 
-  const riskCount = patients.filter((p) => p.risks.length > 0).length;
+  const riskCount = patients.filter((p) => p.risks.some((r: RiskItem) => !r.resolved)).length;
 
   return (
     <View className={styles.groupCard}>
@@ -59,7 +59,7 @@ const PatientGroupCard: React.FC<PatientGroupCardProps> = ({
         <View className={styles.groupBody}>
           {patients.length === 0 ? (
             <View className={styles.empty}>
-              <Text className={styles.emptyText}>今日暂无{ TREATMENT_CATEGORY_LABEL[category] }病例</Text>
+              <Text className={styles.emptyText}>今日暂无{TREATMENT_CATEGORY_LABEL[category]}病例</Text>
             </View>
           ) : (
             patients.map((p) => <PatientItem key={p.id} patient={p} />)

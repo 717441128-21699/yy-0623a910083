@@ -1,15 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, ScrollView } from '@tarojs/components';
 import Taro, { useDidShow } from '@tarojs/taro';
 import styles from './index.module.scss';
 import classnames from 'classnames';
 import {
   TreatmentCategory,
-  Patient,
   CheckItemType,
-  RiskType
+  RiskItem
 } from '@/types';
-import { mockPatients, getPatientsByCategory, getRiskPatients } from '@/data/mockPatients';
+import { useClinicStore } from '@/store';
+import { getPatientsByCategory, getRiskPatients } from '@/data/mockPatients';
 import StatCard from '@/components/StatCard';
 import PatientGroupCard from '@/components/PatientGroupCard';
 import RiskCard from '@/components/RiskCard';
@@ -25,7 +25,7 @@ const CATEGORY_ORDER: TreatmentCategory[] = [
 const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
 
 const HomePage: React.FC = () => {
-  const [patients, setPatients] = useState<Patient[]>(mockPatients);
+  const patients = useClinicStore((s) => s.patients);
 
   useDidShow(() => {
     console.log('[HomePage] Page shown, patients count:', patients.length);
@@ -42,7 +42,7 @@ const HomePage: React.FC = () => {
 
   const stats = useMemo(() => {
     const total = patients.length;
-    const riskCount = patients.filter((p) => p.risks.length > 0).length;
+    const riskCount = patients.filter((p) => p.risks.some((r: RiskItem) => !r.resolved)).length;
     const pendingCount = patients.reduce((sum, p) => {
       return sum + (Object.keys(p.checkItems) as CheckItemType[]).filter(
         (k) => p.checkItems[k].status === 'pending'
@@ -51,29 +51,12 @@ const HomePage: React.FC = () => {
     const completedCount = patients.filter((p) => {
       return (Object.keys(p.checkItems) as CheckItemType[]).every(
         (k) => p.checkItems[k].status === 'completed'
-      ) && p.risks.length === 0;
+      ) && p.risks.every((r: RiskItem) => r.resolved);
     }).length;
     return { total, riskCount, pendingCount, completedCount };
   }, [patients]);
 
   const riskPatients = useMemo(() => getRiskPatients(patients), [patients]);
-
-  const handleResolveRisk = (patientId: string, riskType: RiskType) => {
-    setPatients((prev) =>
-      prev.map((p) =>
-        p.id === patientId
-          ? {
-              ...p,
-              risks: p.risks.filter((r) => r !== riskType),
-              consentSigned: riskType === 'noConsent' ? true : p.consentSigned,
-              followUpDate: riskType === 'noFollowUp'
-                ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
-                : p.followUpDate
-            }
-          : p
-      )
-    );
-  };
 
   const handleRefresh = () => {
     Taro.showLoading({ title: '刷新中...' });
@@ -81,7 +64,6 @@ const HomePage: React.FC = () => {
       Taro.stopPullDownRefresh();
       Taro.hideLoading();
       Taro.showToast({ title: '已刷新', icon: 'success' });
-      console.log('[HomePage] Refreshed');
     }, 600);
   };
 
@@ -103,33 +85,13 @@ const HomePage: React.FC = () => {
       </View>
 
       <View className={styles.statRow}>
-        <StatCard
-          label="今日治疗"
-          value={stats.total}
-          subLabel="人次"
-          type="primary"
-        />
-        <StatCard
-          label="合格病例"
-          value={stats.completedCount}
-          subLabel="例"
-          type="success"
-        />
+        <StatCard label="今日治疗" value={stats.total} subLabel="人次" type="primary" />
+        <StatCard label="合格病例" value={stats.completedCount} subLabel="例" type="success" />
       </View>
 
       <View className={styles.statRow}>
-        <StatCard
-          label="待补项"
-          value={stats.pendingCount}
-          subLabel="项"
-          type="warning"
-        />
-        <StatCard
-          label="风险病例"
-          value={stats.riskCount}
-          subLabel="例"
-          type="error"
-        />
+        <StatCard label="待补项" value={stats.pendingCount} subLabel="项" type="warning" />
+        <StatCard label="风险病例" value={stats.riskCount} subLabel="例" type="error" />
       </View>
 
       {riskPatients.length > 0 && (
@@ -138,16 +100,10 @@ const HomePage: React.FC = () => {
             <Text className={classnames(styles.titleText, styles.riskEmphasis)}>
               ⚠️ 风险病例（优先处理）
             </Text>
-            <View className={styles.riskCountBadge}>
-              {riskPatients.length} 例
-            </View>
+            <View className={styles.riskCountBadge}>{riskPatients.length} 例</View>
           </View>
           {riskPatients.map((p) => (
-            <RiskCard
-              key={p.id}
-              patient={p}
-              onResolve={handleResolveRisk}
-            />
+            <RiskCard key={p.id} patient={p} />
           ))}
         </View>
       )}

@@ -8,7 +8,8 @@ import {
   CheckItemType,
   CHECK_ITEM_LABEL,
   RISK_TYPE_LABEL,
-  TREATMENT_CATEGORY_COLOR
+  TREATMENT_CATEGORY_COLOR,
+  RiskItem
 } from '@/types';
 
 interface PatientItemProps {
@@ -23,15 +24,10 @@ const STATUS_ICON: Record<string, string> = {
   tomorrow: '○'
 };
 
-const STATUS_TEXT: Record<string, string> = {
-  completed: '已完成',
-  pending: '待补齐',
-  tomorrow: '明日处理'
-};
-
 const PatientItem: React.FC<PatientItemProps> = ({ patient, compact = false, onClick }) => {
   const categoryColor = TREATMENT_CATEGORY_COLOR[patient.treatmentCategory];
-  const hasRisk = patient.risks.length > 0;
+  const unresolvedRisks = patient.risks.filter((r: RiskItem) => !r.resolved);
+  const hasRisk = unresolvedRisks.length > 0;
 
   const checkStatuses = (Object.keys(patient.checkItems) as CheckItemType[]).map((k) => ({
     key: k,
@@ -107,9 +103,9 @@ const PatientItem: React.FC<PatientItemProps> = ({ patient, compact = false, onC
           </View>
         )}
         <View className={styles.riskRow}>
-          {patient.risks.map((r) => (
-            <Text key={r} className={styles.riskTag}>
-              ⚠️ {RISK_TYPE_LABEL[r]}
+          {unresolvedRisks.map((r: RiskItem) => (
+            <Text key={r.type} className={styles.riskTag}>
+              ⚠️ {RISK_TYPE_LABEL[r.type]}
             </Text>
           ))}
         </View>

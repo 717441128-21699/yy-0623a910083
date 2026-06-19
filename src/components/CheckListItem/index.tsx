@@ -9,24 +9,25 @@ import {
   CHECK_ITEM_LABEL,
   CheckStatus
 } from '@/types';
+import { useClinicStore } from '@/store';
 
 interface CheckListItemProps {
   patient: Patient;
   itemType: CheckItemType;
-  onStatusChange?: (patientId: string, itemType: CheckItemType, status: CheckStatus) => void;
 }
 
-const CheckListItem: React.FC<CheckListItemProps> = ({
-  patient,
-  itemType,
-  onStatusChange
-}) => {
+const CheckListItem: React.FC<CheckListItemProps> = ({ patient, itemType }) => {
+  const updateCheckStatus = useClinicStore((s) => s.updateCheckStatus);
   const item = patient.checkItems[itemType];
   const label = CHECK_ITEM_LABEL[itemType];
 
   const handleMarkComplete = () => {
+    const extra: { signedAt?: string } = {};
+    if (itemType === 'signature') {
+      extra.signedAt = new Date().toISOString();
+    }
+    updateCheckStatus(patient.id, itemType, 'completed', extra);
     Taro.showToast({ title: '已标记完成', icon: 'success' });
-    onStatusChange?.(patient.id, itemType, 'completed');
     console.log('[CheckList] Mark complete:', patient.id, itemType);
   };
 
@@ -39,11 +40,11 @@ const CheckListItem: React.FC<CheckListItemProps> = ({
           sourceType: ['camera', 'album']
         });
         console.log('[CheckList] Photos selected:', res.tempFilePaths.length);
+        updateCheckStatus(patient.id, itemType, 'completed', { photoUrls: res.tempFilePaths });
         Taro.showToast({ title: '照片已上传', icon: 'success' });
-        onStatusChange?.(patient.id, itemType, 'completed');
       } else {
+        updateCheckStatus(patient.id, itemType, 'completed');
         Taro.showToast({ title: '补录成功', icon: 'success' });
-        onStatusChange?.(patient.id, itemType, 'completed');
       }
     } catch (err) {
       console.error('[CheckList] Take photo failed:', err);
@@ -51,8 +52,8 @@ const CheckListItem: React.FC<CheckListItemProps> = ({
   };
 
   const handleMarkTomorrow = () => {
+    updateCheckStatus(patient.id, itemType, 'tomorrow');
     Taro.showToast({ title: '已标记明日处理', icon: 'none' });
-    onStatusChange?.(patient.id, itemType, 'tomorrow');
     console.log('[CheckList] Mark tomorrow:', patient.id, itemType);
   };
 
@@ -65,12 +66,7 @@ const CheckListItem: React.FC<CheckListItemProps> = ({
   };
 
   return (
-    <View
-      className={classnames(
-        styles.checkItem,
-        styles[item.status]
-      )}
-    >
+    <View className={classnames(styles.checkItem, styles[item.status])}>
       <View className={styles.patientBrief}>
         <View className={styles.patientHeader}>
           <Text className={styles.patientName}>{patient.name}</Text>

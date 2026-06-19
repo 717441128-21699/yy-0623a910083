@@ -251,3 +251,54 @@
     color: $color-success;
   }
 }
+
+.archiveCount {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.archiveList {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+}
+
+.archiveItem {
+  padding: $spacing-md;
+  background: $color-bg-hover;
+  border-radius: $radius-md;
+  border-left: 4rpx solid $color-primary;
+}
+
+.archiveDate {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-sm;
+}
+
+.archiveDateText {
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  color: $color-text-primary;
+}
+
+.archiveSavedAt {
+  font-size: $font-size-xs;
+  color: $color-text-tertiary;
+}
+
+.archiveStats {
+  display: flex;
+  gap: $spacing-md;
+}
+
+.archiveStat {
+  font-size: $font-size-xs;
+  color: $color-text-secondary;
+  font-weight: $font-weight-medium;
+
+  &.statRed {
+    color: $color-error;
+  }
+}
